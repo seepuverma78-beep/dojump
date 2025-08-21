@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dinosaur Jump Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0B1426 0%, #1A0B3D 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            margin: 0;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            width: 95vw;
+            height: 85vh;
+            max-width: 1200px;
+            max-height: 600px;
+            min-width: 320px;
+            min-height: 400px;
+            background: linear-gradient(to bottom, #0B1426 0%, #1A0B3D 50%, #2D1B69 100%);
+            border: 4px solid #9D4EDD;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(157,78,221,0.5);
+            transition: all 0.5s ease;
+        }
+
+        .ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: clamp(60px, 12vh, 80px);
+            background: linear-gradient(to right, #4A148C, #7B1FA2, #4A148C);
+            border-top: 3px solid #E1BEE7;
+            box-shadow: 0 -5px 15px rgba(225,190,231,0.6);
+            transition: all 0.5s ease;
+        }
+
+        .dinosaur {
+            position: absolute;
+            margin-left: 400px;
+            bottom: clamp(60px, 12vh, 80px);
+            left: clamp(50px, 5vw, 50px);
+            width: clamp(50px, 6vw, 60px);
+            height: clamp(40px, 6vw, 60px);
+            background: linear-gradient(45deg, #00E5FF, #3F51B5);
+            border-radius: 50%;
+            transition: bottom 0.3s ease, background 0.5s ease;
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(0,229,255,0.7);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .dinosaur::before {
+            content: '🚀';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-100%, -100%);
+            font-size: 40px;
+        }
+
+        .dinosaur::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            width: 30px;
+            height: 15px;
+            background: #FF4081;
+            border-radius: 10px;
+            transition: background 0.5s ease;
+        }
+
+        .dinosaur.jumping {
+            bottom: clamp(140px, 25vh, 180px);
+        }
+
+        .obstacle {
+            position: absolute;
+            bottom: clamp(60px, 12vh, 80px);
+            right: -50px;
+            width: clamp(25px, 3vw, 30px);
+            height: clamp(40px, 6vh, 50px);
+            background: #8B4513;
+            border-radius: 5px;
+            animation: moveObstacle 3s linear infinite;
+        }
+
+        .obstacle::before {
+            content: '☄️';
+            position: absolute;
+            top: -10px;
+            left: 5px;
+            font-size: 40px;
+            animation: spin 6s linear infinite;
+            filter: hue-rotate(0deg);
+            animation: spin 6s linear infinite, colorShift 3s linear infinite;
+        }
+
+        .gem {
+            position: absolute;
+            bottom: clamp(100px, 18vh, 120px);
+            right: -30px;
+            width: clamp(25px, 3vw, 30px);
+            height: clamp(25px, 3vw, 30px);
+            animation: moveGem 4s linear infinite;
+            z-index: 5;
+        }
+
+        .gem::before {
+            content: '💎';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 25px;
+            animation: sparkle 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes moveGem {
+            from {
+                right: -30px;
+            }
+            to {
+                right: 850px;
+            }
+        }
+
+        @keyframes sparkle {
+            from {
+                transform: translate(-50%, -50%) scale(1);
+                filter: brightness(1);
+            }
+            to {
+                transform: translate(-50%, -50%) scale(1.2);
+                filter: brightness(1.5);
+            }
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes glow {
+            from {
+                box-shadow: 0 4px 15px rgba(0,229,255,0.7);
+            }
+            to {
+                box-shadow: 0 4px 25px rgba(63,81,181,0.9);
+            }
+        }
+
+        @keyframes colorShift {
+            0% { filter: hue-rotate(0deg); }
+            25% { filter: hue-rotate(90deg); }
+            50% { filter: hue-rotate(180deg); }
+            75% { filter: hue-rotate(270deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        @keyframes moveObstacle {
+            from {
+                right: -50px;
+            }
+            to {
+                right: 850px;
+            }
+        }
+
+        .obstacle.fast {
+            animation: moveObstacleFast 1.5s linear infinite;
+        }
+
+        @keyframes moveObstacleFast {
+            from {
+                right: -50px;
+            }
+            to {
+                right: 850px;
+            }
+        }
+
+        .obstacle.tall {
+            height: 70px;
+        }
+
+        .obstacle.tall::before {
+            font-size: 50px;
+            top: -15px;
+            content: '🌌';
+            animation: spin 1s linear infinite, colorShift 2s linear infinite;
+        }
+
+        .cloud {
+            position: absolute;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50px;
+            opacity: 0.6;
+            animation: moveClouds 8s linear infinite;
+        }
+
+        .cloud1 {
+            top: 50px;
+            right: -100px;
+            width: 80px;
+            height: 40px;
+        }
+
+        .cloud2 {
+            top: 80px;
+            right: -150px;
+            width: 60px;
+            height: 30px;
+            animation-delay: -4s;
+        }
+
+        .cloud1::before {
+            content: '✨';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 20px;
+        }
+
+        .cloud2::before {
+            content: '⭐';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 15px;
+        }
+
+        @keyframes moveClouds {
+            from {
+                right: -150px;
+            }
+            to {
+                right: 850px;
+            }
+        }
+
+        .score {
+            position: absolute;
+            margin-top: 2px;
+            top: 1.5vh;
+            right: 1.5vw;
+            font-size: clamp(14px, 2vw, 18px);
+            font-weight: bold;
+            color: #E1BEE7;
+            background: rgba(11,20,38,0.8);
+            padding: clamp(10px, 1.5vh, 15px) clamp(15px, 2vw, 20px);
+            border-radius: 25px;
+            box-shadow: 0 4px 15px rgba(157,78,221,0.3);
+            border: 2px solid #9D4EDD;
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+
+        .high-score {
+            font-size: 12px;
+            color: #FFD700;
+            margin-top: 5px;
+        }
+
+        .points-display {
+            font-size: 12px;
+            color: #00E5FF;
+            margin-top: 5px;
+        }
+
+        .username-display {
+            position: absolute;
+            top: 1.5vh;
+            left: 1.5vw;
+            font-size: clamp(14px, 2vw, 18px);
+            font-weight: bold;
+            color: #E1BEE7;
+            background: rgba(11,20,38,0.8);
+            padding: clamp(8px, 1.2vh, 10px) clamp(15px, 2vw, 20px);
+            border-radius: 25px;
+            box-shadow: 0 4px 15px rgba(157,78,221,0.3);
+            border: 2px solid #9D4EDD;
+            transition: all 0.5s ease;
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(11,20,38,0.95);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(157,78,221,0.5);
+            border: 3px solid #9D4EDD;
+            display: none;
+            transition: all 0.5s ease;
+        }
+
+        .game-over h2 {
+            color: #00E5FF;
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+
+        .game-over p {
+            color: #E1BEE7;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .restart-btn, .shop-btn {
+            background: linear-gradient(45deg, #9D4EDD, #00E5FF);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .restart-btn:hover, .shop-btn:hover {
+            background: linear-gradient(45deg, #7B1FA2, #0091EA);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(157,78,221,0.4);
+        }
+
+        .instructions {
+            position: absolute;
+            top: 10vh;
+            left: 1.5vw;
+            background: rgba(11,20,38,0.8);
+            padding: clamp(10px, 1.5vh, 15px);
+            border-radius: 15px;
+            font-size: clamp(11px, 1.4vw, 14px);
+            color: #E1BEE7;
+            max-width: clamp(180px, 25vw, 250px);
+            border: 2px solid #9D4EDD;
+            transition: all 0.5s ease;
+        }
+
+        .settings-btn {
+            position: absolute;
+            top: 12vh;
+            right: 1.5vw;
+            background: linear-gradient(45deg, #9D4EDD, #00E5FF);
+            color: white;
+            border: none;
+            padding: clamp(8px, 1vh, 10px) clamp(12px, 1.5vw, 15px);
+            border-radius: 20px;
+            font-size: clamp(12px, 1.5vw, 14px);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #E1BEE7;
+        }
+
+        .settings-btn:hover {
+            background: linear-gradient(45deg, #7B1FA2, #0091EA);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(157,78,221,0.4);
+        }
+
+        .pause-btn {
+            position: absolute;
+            top: 20vh;
+            right: 1.5vw;
+            background: linear-gradient(45deg, #FF6B35, #F7931E);
+            color: white;
+            border: none;
+            padding: clamp(8px, 1vh, 10px) clamp(12px, 1.5vw, 15px);
+            border-radius: 20px;
+            font-size: clamp(12px, 1.5vw, 14px);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #E1BEE7;
+        }
+
+        .pause-btn:hover {
+            background: linear-gradient(45deg, #E55A2B, #E8841A);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,107,53,0.4);
+        }
+
+        .shop-btn-main {
+            position: absolute;
+            top: 28vh;
+            right: 1.5vw;
+            background: linear-gradient(45deg, #FFD700, #FF8F00);
+            color: white;
+            border: none;
+            padding: clamp(8px, 1vh, 10px) clamp(12px, 1.5vw, 15px);
+            border-radius: 20px;
+            font-size: clamp(12px, 1.5vw, 14px);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #E1BEE7;
+        }
+
+        .shop-btn-main:hover {
+            background: linear-gradient(45deg, #FFC107, #FF6F00);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,215,0,0.4);
+        }
+
+        .pause-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(11,20,38,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 150;
+        }
+
+        .pause-content {
+            background: rgba(11,20,38,0.95);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            border: 3px solid #9D4EDD;
+            box-shadow: 0 10px 30px rgba(157,78,221,0.5);
+        }
+
+        .pause-content h2 {
+            color: #00E5FF;
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+
+        .pause-content p {
+            color: #E1BEE7;
+            margin-bottom: 25px;
+            font-size: 18px;
+        }
+
+        .resume-btn {
+            background: linear-gradient(45deg, #32CD32, #228B22);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+
+        .resume-btn:hover {
+            background: linear-gradient(45deg, #228B22, #006400);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(50,205,50,0.4);
+        }
+
+        .settings-menu, .shop-menu {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(11,20,38,0.95);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(157,78,221,0.6);
+            border: 4px solid #9D4EDD;
+            display: none;
+            z-index: 200;
+            min-width: 600px;
+            width: 90vw;
+            max-width: 800px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .settings-menu h2, .shop-menu h2 {
+            color: #00E5FF;
+            margin-bottom: 20px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .setting-item, .shop-item {
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: rgba(157,78,221,0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(157,78,221,0.3);
+        }
+
+        .setting-item label, .shop-item label {
+            color: #E1BEE7;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .setting-item select, .setting-item input[type="range"], .setting-item input[type="text"] {
+            background: rgb(175, 155, 191);
+            color: #000000;
+            border: 2px solid #9D4EDD;
+            border-radius: 12px;
+            padding: 10px 15px;
+            font-size: 16px;
+            min-width: 150px;
+        }
+
+        .setting-item input[type="range"] {
+            width: 100px;
+        }
+
+        .setting-item input[type="text"] {
+            width: 150px;
+        }
+
+        .settings-buttons, .shop-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .settings-buttons button, .shop-buttons button {
+            background: linear-gradient(45deg, #9D4EDD, #00E5FF);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+            box-shadow: 0 4px 15px rgba(157,78,221,0.3);
+        }
+
+        .settings-buttons button:hover, .shop-buttons button:hover {
+            background: linear-gradient(45deg, #7B1FA2, #0091EA);
+            transform: translateY(-2px);
+        }
+
+        .volume-display {
+            color: #00E5FF;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+
+        .avatar-selection {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .avatar-grid, .shop-avatar-grid, .shop-theme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(157,78,221,0.05);
+            border-radius: 15px;
+        }
+
+        .avatar-option, .shop-avatar-item, .shop-theme-item {
+            width: 80px;
+            height: 80px;
+            background: rgba(157,78,221,0.3);
+            border: 3px solid #9D4EDD;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            margin: 0 auto;
+        }
+
+        .avatar-option:hover, .shop-avatar-item:hover, .shop-theme-item:hover {
+            background: rgba(157,78,221,0.5);
+            transform: scale(1.1);
+        }
+
+        .avatar-option.selected {
+            background: linear-gradient(45deg, #9D4EDD, #00E5FF);
+            border-color: #00E5FF;
+            box-shadow: 0 0 15px rgba(0,229,255,0.5);
+        }
+
+        .shop-avatar-item.owned, .shop-theme-item.owned {
+            background: linear-gradient(45deg, #32CD32, #228B22);
+            border-color: #32CD32;
+        }
+
+        .shop-avatar-item.locked, .shop-theme-item.locked {
+            background: rgba(100,100,100,0.3);
+            border-color: #666;
+            cursor: not-allowed;
+        }
+
+        .price-tag {
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            background: #FFD700;
+            color: #000;
+            font-size: 10px;
+            padding: 2px 5px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .shop-section {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: rgba(157,78,221,0.15);
+            border-radius: 20px;
+            border: 2px solid #9D4EDD;
+            box-shadow: 0 5px 15px rgba(157,78,221,0.2);
+        }
+
+        .shop-section h3 {
+            color: #00E5FF;
+            margin-bottom: 20px;
+            font-size: 22px;
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+            background: rgba(0,229,255,0.1);
+            border-radius: 15px;
+            border: 1px solid #00E5FF;
+        }
+
+        .points-balance {
+            text-align: center;
+            color: #FFD700;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(45deg, rgba(255,215,0,0.2), rgba(255,143,0,0.2));
+            border-radius: 20px;
+            border: 3px solid #FFD700;
+            box-shadow: 0 5px 20px rgba(255,215,0,0.3);
+        }
+
+        .new-record {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(45deg, #FFD700, #FF8F00);
+            color: #000;
+            padding: 20px 30px;
+            border-radius: 25px;
+            font-size: 24px;
+            font-weight: bold;
+            z-index: 100;
+            animation: recordAlert 3s ease-in-out;
+            display: none;
+            border: 3px solid #FFF;
+            text-align: center;
+        }
+
+        .gem-collected {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(45deg, #00E5FF, #9D4EDD);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            z-index: 100;
+            animation: gemAlert 2s ease-in-out;
+            display: none;
+            border: 2px solid #E1BEE7;
+        }
+
+        @keyframes recordAlert {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5) rotate(-10deg);
+            }
+            20% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.2) rotate(5deg);
+            }
+            40% {
+                transform: translate(-50%, -50%) scale(1.1) rotate(-2deg);
+            }
+            60% {
+                transform: translate(-50%, -50%) scale(1.15) rotate(1deg);
+            }
+            80% {
+                transform: translate(-50%, -50%) scale(1.1) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1) rotate(0deg);
+            }
+        }
+
+        @keyframes gemAlert {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        .sun {
+            position: absolute;
+            margin-right: 80px;
+            top: clamp(20px, 4vh, 30px);
+            right: clamp(80px, 10vw, 100px);
+            width: clamp(40px, 6vw, 60px);
+            height: clamp(40px, 6vw, 60px);
+            background: radial-gradient(circle, #FFD700, #FF8F00);
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(255,215,0,0.8);
+            animation: pulse 3s ease-in-out infinite;
+            transition: all 0.5s ease;
+        }
+
+        .sun::before {
+            content: '🪐';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 30px;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 30px rgba(255,215,0,0.8);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 0 40px rgba(255,215,0,1);
+            }
+        }
+
+        .speed-notification {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(45deg, #9D4EDD, #00E5FF);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-size: 20px;
+            font-weight: bold;
+            z-index: 100;
+            animation: speedAlert 2s ease-in-out;
+            display: none;
+            border: 2px solid #E1BEE7;
+        }
+
+        @keyframes speedAlert {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            50% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+        /* Add some stars in the background */
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+                radial-gradient(2px 2px at 40px 70px, #fff, transparent),
+                radial-gradient(1px 1px at 90px 40px, #fff, transparent),
+                radial-gradient(1px 1px at 130px 80px, #fff, transparent),
+                radial-gradient(2px 2px at 160px 30px, #fff, transparent);
+            background-repeat: repeat;
+            background-size: 200px 100px;
+            animation: twinkle 4s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.8; }
+        }
+
+        /* Theme Styles */
+        .theme-anime {
+            background: linear-gradient(135deg, #FF69B4 0%, #FF1493 50%, #8B008B 100%);
+        }
+
+        .theme-anime .game-container {
+            background: linear-gradient(to bottom, #FFB6C1 0%, #FF69B4 50%, #FF1493 100%);
+            border-color: #FF69B4;
+        }
+
+        .theme-anime .ground {
+            background: linear-gradient(to right, #FF1493, #FF69B4, #FF1493);
+            border-top-color: #FFB6C1;
+        }
+
+        .theme-anime .cloud1::before { content: '🌸'; }
+        .theme-anime .cloud2::before { content: '🌺'; }
+        .theme-anime .sun::before { content: '🌙'; }
+        .theme-anime .obstacle::before { content: '🌸'; }
+        .theme-anime .obstacle.tall::before { content: '🌺'; }
+        .theme-anime .gem::before { content: '💖'; }
+
+        .theme-jungle {
+            background: linear-gradient(135deg, #228B22 0%, #32CD32 50%, #006400 100%);
+        }
+
+        .theme-jungle .game-container {
+            background: linear-gradient(to bottom, #90EE90 0%, #32CD32 50%, #228B22 100%);
+            border-color: #32CD32;
+        }
+
+        .theme-jungle .ground {
+            background: linear-gradient(to right, #006400, #228B22, #006400);
+            border-top-color: #90EE90;
+        }
+
+        .theme-jungle .cloud1::before { content: '🍃'; }
+        .theme-jungle .cloud2::before { content: '🌿'; }
+        .theme-jungle .sun::before { content: '☀️'; }
+        .theme-jungle .obstacle::before { content: '🌿'; }
+        .theme-jungle .obstacle.tall::before { content: '🌳'; }
+        .theme-jungle .gem::before { content: '🌟'; }
+
+        .theme-mountain {
+            background: linear-gradient(135deg, #87CEEB 0%, #4682B4 50%, #2F4F4F 100%);
+        }
+
+        .theme-mountain .game-container {
+            background: linear-gradient(to bottom, #E0F6FF 0%, #87CEEB 50%, #4682B4 100%);
+            border-color: #4682B4;
+        }
+
+        .theme-mountain .ground {
+            background: linear-gradient(to right, #2F4F4F, #4682B4, #2F4F4F);
+            border-top-color: #E0F6FF;
+        }
+
+        .theme-mountain .cloud1::before { content: '❄️'; }
+        .theme-mountain .cloud2::before { content: '🌨️'; }
+        .theme-mountain .sun::before { content: '🏔️'; }
+        .theme-mountain .obstacle::before { content: '❄️'; }
+        .theme-mountain .obstacle.tall::before { content: '🗻'; }
+        .theme-mountain .gem::before { content: '💎'; }
+
+        .theme-cave {
+            background: linear-gradient(135deg, #2F2F2F 0%, #1C1C1C 50%, #000000 100%);
+        }
+
+        .theme-cave .game-container {
+            background: linear-gradient(to bottom, #4A4A4A 0%, #2F2F2F 50%, #1C1C1C 100%);
+            border-color: #8A2BE2;
+        }
+
+        .theme-cave .ground {
+            background: linear-gradient(to right, #000000, #2F2F2F, #000000);
+            border-top-color: #4A4A4A;
+        }
+
+        .theme-cave .cloud1::before { content: '💎'; }
+        .theme-cave .cloud2::before { content: '💠'; }
+        .theme-cave .sun::before { content: '🔮'; }
+        .theme-cave .obstacle::before { content: '💎'; }
+        .theme-cave .obstacle.tall::before { content: '🔮'; }
+        .theme-cave .gem::before { content: '💠'; }
+
+        .theme-river {
+            background: linear-gradient(135deg, #4169E1 0%, #00BFFF 50%, #1E90FF 100%);
+        }
+
+        .theme-river .game-container {
+            background: linear-gradient(to bottom, #87CEEB 0%, #4169E1 50%, #00BFFF 100%);
+            border-color: #4169E1;
+        }
+
+        .theme-river .ground {
+            background: linear-gradient(to right, #1E90FF, #4169E1, #1E90FF);
+            border-top-color: #87CEEB;
+        }
+
+        .theme-river .cloud1::before { content: '🌊'; }
+        .theme-river .cloud2::before { content: '💧'; }
+        .theme-river .sun::before { content: '🐟'; }
+        .theme-river .obstacle::before { content: '🌊'; }
+        .theme-river .obstacle.tall::before { content: '🐠'; }
+        .theme-river .gem::before { content: '🔷'; }
+
+        .theme-sea {
+            background: linear-gradient(135deg, #008B8B 0%, #20B2AA 50%, #48D1CC 100%);
+        }
+
+        .theme-sea .game-container {
+            background: linear-gradient(to bottom, #AFEEEE 0%, #008B8B 50%, #20B2AA 100%);
+            border-color: #008B8B;
+        }
+
+        .theme-sea .ground {
+            background: linear-gradient(to right, #48D1CC, #008B8B, #48D1CC);
+            border-top-color: #AFEEEE;
+        }
+
+        .theme-sea .cloud1::before { content: '🐚'; }
+        .theme-sea .cloud2::before { content: '🌊'; }
+        .theme-sea .sun::before { content: '🐙'; }
+        .theme-sea .obstacle::before { content: '🐚'; }
+        .theme-sea .obstacle.tall::before { content: '🦑'; }
+        .theme-sea .gem::before { content: '🔹'; }
+
+        .theme-sky {
+            background: linear-gradient(135deg, #87CEEB 0%, #B0E0E6 50%, #E0F6FF 100%);
+        }
+
+        .theme-sky .game-container {
+            background: linear-gradient(to bottom, #F0F8FF 0%, #87CEEB 50%, #B0E0E6 100%);
+            border-color: #87CEEB;
+        }
+
+        .theme-sky .ground {
+            background: linear-gradient(to right, #B0E0E6, #87CEEB, #B0E0E6);
+            border-top-color: #F0F8FF;
+        }
+
+        .theme-sky .cloud1::before { content: '☁️'; }
+        .theme-sky .cloud2::before { content: '🌤️'; }
+        .theme-sky .sun::before { content: '🌈'; }
+        .theme-sky .obstacle::before { content: '☁️'; }
+        .theme-sky .obstacle.tall::before { content: '⛅'; }
+        .theme-sky .gem::before { content: '💠'; }
+
+        .theme-stock {
+            background: linear-gradient(135deg, #2F4F4F 0%, #708090 50%, #778899 100%);
+        }
+
+        .theme-stock .game-container {
+            background: linear-gradient(to bottom, #F5F5F5 0%, #2F4F4F 50%, #708090 100%);
+            border-color: #2F4F4F;
+        }
+
+        .theme-stock .ground {
+            background: linear-gradient(to right, #778899, #2F4F4F, #778899);
+            border-top-color: #F5F5F5;
+        }
+
+        .theme-stock .cloud1::before { content: '📈'; }
+        .theme-stock .cloud2::before { content: '💰'; }
+        .theme-stock .sun::before { content: '🏢'; }
+        .theme-stock .obstacle::before { content: '📊'; }
+        .theme-stock .obstacle.tall::before { content: '💹'; }
+        .theme-stock .gem::before { content: '💰'; }
+
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            .instructions {
+                display: none;
+            }
+            .dinosaur {
+                margin-left: 10px;
+            }
+            
+            .settings-btn, .pause-btn, .shop-btn-main {
+                font-size: 12px;
+                padding: 8px 12px;
+            }
+            
+            .score, .username-display {
+                font-size: 14px;
+                padding: 8px 12px;
+            }
+            
+            .game-container {
+                border-radius: 10px;
+                border-width: 2px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 5px;
+            }
+            
+            .game-container {
+                width: 98vw;
+                height: 90vh;
+                border-radius: 8px;
+            }
+            
+            .settings-btn, .pause-btn, .shop-btn-main {
+                font-size: 10px;
+                padding: 6px 10px;
+                border-radius: 15px;
+            }
+            
+            .score, .username-display {
+                font-size: 12px;
+                padding: 6px 10px;
+                border-radius: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <div class="sun"></div>
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="ground"></div>
+        <div class="dinosaur" id="dinosaur"></div>
+        <div class="username-display" id="usernameDisplay">Player</div>
+        <div class="score">
+            Score: <span id="score">0</span>
+            <div class="high-score">Best: <span id="highScore">0</span></div>
+            <div class="points-display">Points: <span id="points">0</span></div>
+        </div>
+        <button class="settings-btn" onclick="openSettings()">⚙️ Settings</button>
+        <button class="pause-btn" id="pauseBtn" onclick="togglePause()">⏸️ Pause</button>
+        <button class="shop-btn-main" onclick="openShop()">🛒 Shop</button>
+        <div class="instructions">
+            <strong>🚀 Space Jump!</strong><br>
+            SPACEBAR or click to jump<br>
+            P or ESC to pause<br>
+            Collect gems for points!
+        </div>
+        <div class="game-over" id="gameOver">
+            <h2>Mission Failed! 🚀</h2>
+            <p><span id="gameOverUsername">Player</span>, your final score: <span id="finalScore">0</span></p>
+            <button class="restart-btn" onclick="restartGame()">Launch Again</button>
+            <button class="shop-btn" onclick="openShop()">🛒 Visit Shop</button>
+        </div>
+        <div class="speed-notification" id="speedNotification">
+            🚀 WARP SPEED ACTIVATED! 🚀
+        </div>
+        <div class="new-record" id="newRecordNotification">
+            🏆 NEW HIGH SCORE! 🏆<br>
+            <span style="font-size: 18px;">You're the new space champion!</span>
+        </div>
+        <div class="gem-collected" id="gemCollectedNotification">
+            💎 +10 Points! 💎
+        </div>
+        <div class="pause-overlay" id="pauseOverlay">
+            <div class="pause-content">
+                <h2>⏸️ Game Paused</h2>
+                <p>Your space mission is on hold!</p>
+                <button class="resume-btn" onclick="togglePause()">▶️ Resume Mission</button>
+                <button class="restart-btn" onclick="restartGame()">🔄 Restart</button>
+            </div>
+        </div>
+        <div class="settings-menu" id="settingsMenu">
+            <h2>⚙️ Game Settings</h2>
+            <div class="setting-item">
+                <label>Username:</label>
+                <input type="text" id="usernameInput" placeholder="Enter your name" maxlength="15">
+            </div>
+            <div class="setting-item">
+                <label>Theme:</label>
+                <select id="themeSelect">
+                    <option value="space" selected>🚀 Space</option>
+                    <option value="anime">🌸 Anime</option>
+                    <option value="jungle">🌿 Jungle</option>
+                    <option value="mountain">🏔️ Mountain</option>
+                    <option value="cave">🕳️ Cave</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label>Difficulty:</label>
+                <select id="difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="normal" selected>Normal</option>
+                    <option value="hard">Hard</option>
+                    <option value="extreme">Extreme</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label>Game Speed:</label>
+                <select id="gameSpeed">
+                    <option value="slow">Slow</option>
+                    <option value="normal" selected>Normal</option>
+                    <option value="fast">Fast</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label>Sound Effects:</label>
+                <input type="range" id="soundVolume" min="0" max="100" value="50">
+                <span class="volume-display" id="volumeDisplay">50%</span>
+            </div>
+            <div class="setting-item">
+                <label>Background Music:</label>
+                <select id="backgroundMusic">
+                    <option value="on" selected>On</option>
+                    <option value="off">Off</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label>Auto Speed Increase:</label>
+                <select id="autoSpeed">
+                    <option value="on" selected>On</option>
+                    <option value="off">Off</option>
+                </select>
+            </div>
+            <div class="setting-item">
+                <label>Jump Sensitivity:</label>
+                <select id="jumpSensitivity">
+                    <option value="low">Low</option>
+                    <option value="normal" selected>Normal</option>
+                    <option value="high">High</option>
+                </select>
+            </div>
+            <div class="setting-item avatar-selection">
+                <label>Choose Avatar:</label>
+                <div class="avatar-grid">
+                    <div class="avatar-option selected" data-avatar="🚀" onclick="selectAvatar('🚀')">🚀</div>
+                    <div class="avatar-option" data-avatar="🛸" onclick="selectAvatar('🛸')">🛸</div>
+                    <div class="avatar-option" data-avatar="🌟" onclick="selectAvatar('🌟')">🌟</div>
+                    <div class="avatar-option" data-avatar="⭐" onclick="selectAvatar('⭐')">⭐</div>
+                    <div class="avatar-option" data-avatar="🌙" onclick="selectAvatar('🌙')">🌙</div>
+                </div>
+            </div>
+            <div class="settings-buttons">
+                <button onclick="applySettings()">Apply Settings</button>
+                <button onclick="closeSettings()">Close</button>
+                <button onclick="resetSettings()">Reset to Default</button>
+            </div>
+        </div>
+        <div class="shop-menu" id="shopMenu">
+            <h2>🛒 Cosmic Shop</h2>
+            <div class="points-balance">
+                💰 Your Points: <span id="shopPoints">0</span>
+            </div>
+            
+            <div class="shop-section">
+                <h3>🚀 Premium Avatars</h3>
+                <div class="shop-avatar-grid">
+                    <div class="shop-avatar-item" data-avatar="🛰️" data-price="50" onclick="buyAvatar('🛰️', 50)">
+                        🛰️
+                        <div class="price-tag">50</div>
+                    </div>
+                    <div class="shop-avatar-item" data-avatar="🌍" data-price="75" onclick="buyAvatar('🌍', 75)">
+                        🌍
+                        <div class="price-tag">75</div>
+                    </div>
+                    <div class="shop-avatar-item" data-avatar="☄️" data-price="100" onclick="buyAvatar('☄️', 100)">
+                        ☄️
+                        <div class="price-tag">100</div>
+                    </div>
+                    <div class="shop-avatar-item" data-avatar="👽" data-price="150" onclick="buyAvatar('👽', 150)">
+                        👽
+                        <div class="price-tag">150</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="shop-section">
+                <h3>🎨 Premium Themes</h3>
+                <div class="shop-theme-grid">
+                    <div class="shop-theme-item" data-theme="river" data-price="100" onclick="buyTheme('river', 100)">
+                        🌊
+                        <div class="price-tag">100</div>
+                    </div>
+                    <div class="shop-theme-item" data-theme="sea" data-price="125" onclick="buyTheme('sea', 125)">
+                        🏖️
+                        <div class="price-tag">125</div>
+                    </div>
+                    <div class="shop-theme-item" data-theme="sky" data-price="150" onclick="buyTheme('sky', 150)">
+                        ☁️
+                        <div class="price-tag">150</div>
+                    </div>
+                    <div class="shop-theme-item" data-theme="stock" data-price="200" onclick="buyTheme('stock', 200)">
+                        📈
+                        <div class="price-tag">200</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="shop-buttons">
+                <button onclick="closeShop()">Close Shop</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let gameRunning = true;
+        let gamePaused = false;
+        let score = 0;
+        let points = 0;
+        let highScore = 0;
+        let obstacleInterval;
+        let gemInterval;
+        let scoreInterval;
+        let speedIncreaseInterval;
+        let obstacles = [];
+        let gems = [];
+
+        // Game settings
+        let gameSettings = {
+            username: 'Player',
+            theme: 'space',
+            difficulty: 'normal',
+            gameSpeed: 'normal',
+            soundVolume: 50,
+            backgroundMusic: true,
+            autoSpeed: true,
+            jumpSensitivity: 'normal',
+            avatar: '🚀'
+        };
+
+        // Shop data
+        let shopData = {
+            ownedAvatars: ['🚀', '🛸', '🌟', '⭐', '🌙'],
+            ownedThemes: ['space', 'anime', 'jungle', 'mountain', 'cave']
+        };
+
+        const dinosaur = document.getElementById('dinosaur');
+        const scoreElement = document.getElementById('score');
+        const pointsElement = document.getElementById('points');
+        const highScoreElement = document.getElementById('highScore');
+        const usernameDisplayElement = document.getElementById('usernameDisplay');
+        const gameOverUsernameElement = document.getElementById('gameOverUsername');
+        const gameOverElement = document.getElementById('gameOver');
+        const finalScoreElement = document.getElementById('finalScore');
+        const speedNotificationElement = document.getElementById('speedNotification');
+        const newRecordElement = document.getElementById('newRecordNotification');
+        const gemCollectedElement = document.getElementById('gemCollectedNotification');
+        const settingsMenuElement = document.getElementById('settingsMenu');
+        const shopMenuElement = document.getElementById('shopMenu');
+        const pauseOverlayElement = document.getElementById('pauseOverlay');
+        const pauseBtnElement = document.getElementById('pauseBtn');
+        const gameContainerElement = document.getElementById('gameContainer');
+
+        // Load saved settings and shop data
+        function loadSettings() {
+            const savedSettings = localStorage.getItem('spaceJumpSettings');
+            if (savedSettings) {
+                gameSettings = { ...gameSettings, ...JSON.parse(savedSettings) };
+            }
+            
+            const savedShopData = localStorage.getItem('spaceJumpShopData');
+            if (savedShopData) {
+                shopData = { ...shopData, ...JSON.parse(savedShopData) };
+            }
+
+            const savedPoints = localStorage.getItem('spaceJumpPoints');
+            if (savedPoints) {
+                points = parseInt(savedPoints);
+                pointsElement.textContent = points;
+            }
+            
+            // Update UI with loaded settings
+            document.getElementById('usernameInput').value = gameSettings.username;
+            document.getElementById('themeSelect').value = gameSettings.theme;
+            document.getElementById('difficulty').value = gameSettings.difficulty;
+            document.getElementById('gameSpeed').value = gameSettings.gameSpeed;
+            document.getElementById('soundVolume').value = gameSettings.soundVolume;
+            document.getElementById('backgroundMusic').value = gameSettings.backgroundMusic ? 'on' : 'off';
+            document.getElementById('autoSpeed').value = gameSettings.autoSpeed ? 'on' : 'off';
+            document.getElementById('jumpSensitivity').value = gameSettings.jumpSensitivity;
+            
+            // Update avatar selection
+            document.querySelectorAll('.avatar-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector(`[data-avatar="${gameSettings.avatar}"]`).classList.add('selected');
+            
+            // Apply loaded settings
+            updateUsername();
+            applyTheme();
+            updateDinosaurAvatar();
+            updateVolumeDisplay();
+            updateShopDisplay();
+        }
+
+        // Save settings and shop data
+        function saveSettings() {
+            localStorage.setItem('spaceJumpSettings', JSON.stringify(gameSettings));
+            localStorage.setItem('spaceJumpShopData', JSON.stringify(shopData));
+            localStorage.setItem('spaceJumpPoints', points.toString());
+        }
+
+        // Update username display
+        function updateUsername() {
+            usernameDisplayElement.textContent = gameSettings.username;
+            gameOverUsernameElement.textContent = gameSettings.username;
+        }
+
+        // Apply theme
+        function applyTheme() {
+            // Remove all theme classes
+            document.body.className = '';
+            
+            // Add new theme class
+            if (gameSettings.theme !== 'space') {
+                document.body.classList.add(`theme-${gameSettings.theme}`);
+            }
+            
+            // Update instructions based on theme
+            const instructions = document.querySelector('.instructions strong');
+            const themeEmojis = {
+                Space: '🚀 Space Jump!',
+                Garden: '🌸 Anime Jump!',
+                Jungle: '🌿 Jungle Jump!',
+                Mountain: '🏔️ Mountain Jump!',
+                Cave: '💎 Cave Jump!',
+                River: '🌊 River Jump!',
+                Sea: '🏖️ Sea Jump!',
+                Sky: '☁️ Sky Jump!',
+                Stock: '📈 Stock Jump!'
+            };
+            instructions.textContent = themeEmojis[gameSettings.theme];
+        }
+
+        // Shop functions
+        function openShop() {
+            shopMenuElement.style.display = 'block';
+            document.getElementById('shopPoints').textContent = points;
+            updateShopDisplay();
+        }
+
+        function closeShop() {
+            shopMenuElement.style.display = 'none';
+        }
+
+        function updateShopDisplay() {
+            // Update avatar shop items
+            document.querySelectorAll('.shop-avatar-item').forEach(item => {
+                const avatar = item.dataset.avatar;
+                const price = parseInt(item.dataset.price);
+                
+                item.classList.remove('owned', 'locked');
+                
+                if (shopData.ownedAvatars.includes(avatar)) {
+                    item.classList.add('owned');
+                    item.onclick = null;
+                } else if (points < price) {
+                    item.classList.add('locked');
+                }
+            });
+
+            // Update theme shop items
+            document.querySelectorAll('.shop-theme-item').forEach(item => {
+                const theme = item.dataset.theme;
+                const price = parseInt(item.dataset.price);
+                
+                item.classList.remove('owned', 'locked');
+                
+                if (shopData.ownedThemes.includes(theme)) {
+                    item.classList.add('owned');
+                    item.onclick = null;
+                } else if (points < price) {
+                    item.classList.add('locked');
+                }
+            });
+        }
+
+        function buyAvatar(avatar, price) {
+            if (points >= price && !shopData.ownedAvatars.includes(avatar)) {
+                points -= price;
+                shopData.ownedAvatars.push(avatar);
+                pointsElement.textContent = points;
+                document.getElementById('shopPoints').textContent = points;
+                
+                // Add to avatar selection
+                const avatarGrid = document.querySelector('.avatar-grid');
+                const newAvatar = document.createElement('div');
+                newAvatar.className = 'avatar-option';
+                newAvatar.dataset.avatar = avatar;
+                newAvatar.textContent = avatar;
+                newAvatar.onclick = () => selectAvatar(avatar);
+                avatarGrid.appendChild(newAvatar);
+                
+                updateShopDisplay();
+                saveSettings();
+                
+                showGemCollected(`🎉 ${avatar} Avatar Unlocked!`);
+            }
+        }
+
+        function buyTheme(theme, price) {
+            if (points >= price && !shopData.ownedThemes.includes(theme)) {
+                points -= price;
+                shopData.ownedThemes.push(theme);
+                pointsElement.textContent = points;
+                document.getElementById('shopPoints').textContent = points;
+                
+                // Add to theme selection
+                const themeSelect = document.getElementById('themeSelect');
+                const themeNames = {
+                    river: '🌊 River',
+                    sea: '🏖️ Sea',
+                    sky: '☁️ Sky',
+                    stock: '📈 Stock Market'
+                };
+                
+                const newOption = document.createElement('option');
+                newOption.value = theme;
+                newOption.textContent = themeNames[theme];
+                themeSelect.appendChild(newOption);
+                
+                updateShopDisplay();
+                saveSettings();
+                
+                showGemCollected(`🎉 ${themeNames[theme]} Theme Unlocked!`);
+            }
+        }
+
+        // Gem collection
+        function createGem() {
+            if (!gameRunning || gamePaused) return;
+            
+            // Random chance to spawn gem (20% chance)
+            if (Math.random() < 0.2) {
+                const gem = document.createElement('div');
+                gem.classList.add('gem');
+                
+                // Random height for gem
+                const randomHeight = 120 + Math.random() * 100;
+                gem.style.bottom = randomHeight + 'px';
+                
+                document.querySelector('.game-container').appendChild(gem);
+                gems.push(gem);
+
+                // Remove gem after animation
+                setTimeout(() => {
+                    if (gem.parentNode) {
+                        gem.parentNode.removeChild(gem);
+                        gems = gems.filter(g => g !== gem);
+                    }
+                }, 4000);
+            }
+        }
+
+        // Check gem collection
+        function checkGemCollection() {
+            const dinoRect = dinosaur.getBoundingClientRect();
+            
+            gems.forEach((gem, index) => {
+                const gemRect = gem.getBoundingClientRect();
+                
+                if (dinoRect.left < gemRect.right &&
+                    dinoRect.right > gemRect.left &&
+                    dinoRect.top < gemRect.bottom &&
+                    dinoRect.bottom > gemRect.top) {
+                    
+                    // Collect gem
+                    points += 10;
+                    pointsElement.textContent = points;
+                    
+                    // Play gem collection sound
+                    playGemSound();
+                    
+                    // Remove gem
+                    if (gem.parentNode) {
+                        gem.parentNode.removeChild(gem);
+                    }
+                    gems.splice(index, 1);
+                    
+                    // Show collection notification
+                    showGemCollected();
+                    
+                    // Save points
+                    saveSettings();
+                }
+            });
+        }
+
+        // Show gem collected notification
+        function showGemCollected(customMessage = '💎 +10 Points! 💎') {
+            gemCollectedElement.textContent = customMessage;
+            gemCollectedElement.style.display = 'block';
+            gemCollectedElement.style.animation = 'none';
+            setTimeout(() => {
+                gemCollectedElement.style.animation = 'gemAlert 2s ease-in-out';
+            }, 10);
+            
+            setTimeout(() => {
+                gemCollectedElement.style.display = 'none';
+            }, 2000);
+        }
+
+        // Toggle pause function
+        function togglePause() {
+            if (!gameRunning) return;
+            
+            gamePaused = !gamePaused;
+            
+            if (gamePaused) {
+                // Pause the game
+                clearInterval(obstacleInterval);
+                clearInterval(gemInterval);
+                clearInterval(scoreInterval);
+                if (speedIncreaseInterval) clearInterval(speedIncreaseInterval);
+                
+                // Pause background music
+                pauseBackgroundMusic();
+                
+                // Pause all animations
+                obstacles.forEach(obstacle => {
+                    obstacle.style.animationPlayState = 'paused';
+                });
+                gems.forEach(gem => {
+                    gem.style.animationPlayState = 'paused';
+                });
+                
+                // Show pause overlay
+                pauseOverlayElement.style.display = 'flex';
+                pauseBtnElement.innerHTML = '▶️ Resume';
+                pauseBtnElement.style.background = 'linear-gradient(45deg, #32CD32, #228B22)';
+            } else {
+                // Resume the game
+                resumeGame();
+                
+                // Resume background music
+                resumeBackgroundMusic();
+                
+                // Hide pause overlay
+                pauseOverlayElement.style.display = 'none';
+                pauseBtnElement.innerHTML = '⏸️ Pause';
+                pauseBtnElement.style.background = 'linear-gradient(45deg, #FF6B35, #F7931E)';
+            }
+        }
+
+        function resumeGame() {
+            // Resume animations
+            obstacles.forEach(obstacle => {
+                obstacle.style.animationPlayState = 'running';
+            });
+            gems.forEach(gem => {
+                gem.style.animationPlayState = 'running';
+            });
+            
+            // Restart intervals with current settings
+            let baseObstacleSpeed = 2000;
+            let obstacleSpeed = baseObstacleSpeed * getDifficultyMultiplier() * getSpeedMultiplier();
+            let currentSpeed = Math.max(300, obstacleSpeed - (score * 2));
+            
+            obstacleInterval = setInterval(createObstacle, currentSpeed);
+            gemInterval = setInterval(createGem, 3000);
+            
+            scoreInterval = setInterval(() => {
+                if (gameRunning && !gamePaused) {
+                    score += 1;
+                    scoreElement.textContent = score;
+                }
+            }, 100);
+            
+            // Resume speed increase if enabled
+            if (gameSettings.autoSpeed) {
+                speedIncreaseInterval = setInterval(() => {
+                    if (!gameRunning || gamePaused) {
+                        clearInterval(speedIncreaseInterval);
+                        return;
+                    }
+                    
+                    if (currentSpeed > 300) {
+                        currentSpeed -= 100 * getDifficultyMultiplier();
+                        clearInterval(obstacleInterval);
+                        obstacleInterval = setInterval(createObstacle, currentSpeed);
+                        showSpeedIncrease();
+                    }
+                }, 10000);
+            }
+        }
+
+        // Load high score from localStorage
+        function loadHighScore() {
+            const saved = localStorage.getItem('spaceJumpHighScore');
+            if (saved) {
+                highScore = parseInt(saved);
+                highScoreElement.textContent = highScore;
+            }
+        }
+
+        // Save high score to localStorage
+        function saveHighScore() {
+            localStorage.setItem('spaceJumpHighScore', highScore.toString());
+        }
+
+        // Check and update high score
+        function checkHighScore() {
+            if (score > highScore) {
+                // Bonus points for new high score
+                const bonusPoints = Math.floor(score / 10);
+                points += bonusPoints;
+                pointsElement.textContent = points;
+                
+                highScore = score;
+                highScoreElement.textContent = highScore;
+                saveHighScore();
+                showNewRecord();
+                return true;
+            }
+            return false;
+        }
+
+        // Show new record notification
+        function showNewRecord() {
+            newRecordElement.style.display = 'block';
+            newRecordElement.style.animation = 'none';
+            setTimeout(() => {
+                newRecordElement.style.animation = 'recordAlert 3s ease-in-out';
+            }, 10);
+            
+            setTimeout(() => {
+                newRecordElement.style.display = 'none';
+            }, 3000);
+        }
+
+        // Show speed increase notification
+        function showSpeedIncrease() {
+            playSpeedUpSound();
+            speedNotificationElement.style.display = 'block';
+            speedNotificationElement.style.animation = 'none';
+            setTimeout(() => {
+                speedNotificationElement.style.animation = 'speedAlert 2s ease-in-out';
+            }, 10);
+            
+            setTimeout(() => {
+                speedNotificationElement.style.display = 'none';
+            }, 2000);
+        }
+
+        // Avatar selection function
+        function selectAvatar(avatar) {
+            if (shopData.ownedAvatars.includes(avatar)) {
+                gameSettings.avatar = avatar;
+                
+                // Update visual selection
+                document.querySelectorAll('.avatar-option').forEach(option => {
+                    option.classList.remove('selected');
+                });
+                document.querySelector(`[data-avatar="${avatar}"]`).classList.add('selected');
+                
+                // Update dinosaur avatar
+                updateDinosaurAvatar();
+            }
+        }
+
+        // Update dinosaur avatar
+        function updateDinosaurAvatar() {
+            const style = document.createElement('style');
+            style.textContent = `
+                .dinosaur::before {
+                    content: '${gameSettings.avatar}';
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    font-size: 40px;
+                }
+            `;
+            
+            // Remove old avatar style if exists
+            const oldStyle = document.getElementById('avatar-style');
+            if (oldStyle) oldStyle.remove();
+            
+            style.id = 'avatar-style';
+            document.head.appendChild(style);
+        }
+
+        // Sound system
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        let backgroundMusicPlaying = false;
+        let backgroundMusicInterval;
+        
+        function playSound(frequency, duration, type = 'sine', volume = 0.3) {
+            if (gameSettings.soundVolume === 0) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            oscillator.type = type;
+            
+            const adjustedVolume = (gameSettings.soundVolume / 100) * volume;
+            gainNode.gain.setValueAtTime(adjustedVolume, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        // Background Music System
+        function playBackgroundMusic() {
+            if (gameSettings.soundVolume === 0 || !gameRunning || gamePaused) return;
+            
+            // Space-themed ambient music sequence
+            const spaceSequence = [
+                // Main melody - cosmic and ethereal
+                { freq: 261.63, duration: 0.8, type: 'sine', volume: 0.15 }, // C4
+                { freq: 329.63, duration: 0.4, type: 'sine', volume: 0.12 }, // E4
+                { freq: 392.00, duration: 0.6, type: 'sine', volume: 0.15 }, // G4
+                { freq: 523.25, duration: 1.0, type: 'sine', volume: 0.18 }, // C5
+                { freq: 440.00, duration: 0.8, type: 'sine', volume: 0.15 }, // A4
+                { freq: 329.63, duration: 0.6, type: 'sine', volume: 0.12 }, // E4
+                { freq: 293.66, duration: 1.2, type: 'sine', volume: 0.15 }, // D4
+                
+                // Harmony layer - deeper space ambience
+                { freq: 130.81, duration: 2.0, type: 'triangle', volume: 0.08 }, // C3
+                { freq: 164.81, duration: 1.5, type: 'triangle', volume: 0.06 }, // E3
+                { freq: 196.00, duration: 1.8, type: 'triangle', volume: 0.08 }, // G3
+                
+                // Atmospheric pad - space wind
+                { freq: 65.41, duration: 3.0, type: 'sawtooth', volume: 0.04 }, // C2
+                { freq: 98.00, duration: 2.5, type: 'sawtooth', volume: 0.03 }, // G2
+            ];
+            
+            let currentTime = 0;
+            
+            spaceSequence.forEach((note, index) => {
+                setTimeout(() => {
+                    if (gameRunning && !gamePaused && gameSettings.soundVolume > 0) {
+                        playSound(note.freq, note.duration, note.type, note.volume);
+                    }
+                }, currentTime * 1000);
+                
+                currentTime += note.duration * 0.7; // Overlap notes for ambient effect
+            });
+        }
+
+        function startBackgroundMusic() {
+            if (backgroundMusicPlaying) return;
+            
+            backgroundMusicPlaying = true;
+            
+            // Play initial sequence
+            playBackgroundMusic();
+            
+            // Loop the music every 12 seconds
+            backgroundMusicInterval = setInterval(() => {
+                if (gameRunning && !gamePaused) {
+                    playBackgroundMusic();
+                }
+            }, 12000);
+        }
+
+        function stopBackgroundMusic() {
+            backgroundMusicPlaying = false;
+            if (backgroundMusicInterval) {
+                clearInterval(backgroundMusicInterval);
+                backgroundMusicInterval = null;
+            }
+        }
+
+        function pauseBackgroundMusic() {
+            if (backgroundMusicInterval) {
+                clearInterval(backgroundMusicInterval);
+            }
+        }
+
+        function resumeBackgroundMusic() {
+            if (backgroundMusicPlaying && gameRunning && !gamePaused) {
+                backgroundMusicInterval = setInterval(() => {
+                    if (gameRunning && !gamePaused) {
+                        playBackgroundMusic();
+                    }
+                }, 12000);
+            }
+        }
+
+        function playJumpSound() {
+            // Rocket boost sound - ascending frequency
+            playSound(200, 0.1, 'square', 0.4);
+            setTimeout(() => playSound(300, 0.1, 'square', 0.3), 50);
+            setTimeout(() => playSound(400, 0.1, 'square', 0.2), 100);
+        }
+
+        function playGemSound() {
+            // Magical gem collection sound - sparkly tones
+            playSound(800, 0.1, 'sine', 0.5);
+            setTimeout(() => playSound(1000, 0.1, 'sine', 0.4), 50);
+            setTimeout(() => playSound(1200, 0.15, 'sine', 0.3), 100);
+            setTimeout(() => playSound(1500, 0.1, 'sine', 0.2), 200);
+        }
+
+        function playCollisionSound() {
+            // Explosion/crash sound - harsh descending tones
+            playSound(150, 0.3, 'sawtooth', 0.6);
+            setTimeout(() => playSound(100, 0.3, 'sawtooth', 0.5), 100);
+            setTimeout(() => playSound(80, 0.4, 'sawtooth', 0.4), 200);
+            setTimeout(() => playSound(60, 0.5, 'sawtooth', 0.3), 300);
+        }
+
+        function playGameOverSound() {
+            // Sad game over melody - descending musical notes
+            playSound(523, 0.4, 'sine', 0.5); // C5
+            setTimeout(() => playSound(466, 0.4, 'sine', 0.5), 400); // Bb4
+            setTimeout(() => playSound(415, 0.4, 'sine', 0.5), 800); // Ab4
+            setTimeout(() => playSound(349, 0.6, 'sine', 0.5), 1200); // F4
+        }
+
+        function playNewRecordSound() {
+            // Victory fanfare - triumphant ascending notes
+            playSound(523, 0.2, 'sine', 0.4); // C5
+            setTimeout(() => playSound(659, 0.2, 'sine', 0.4), 200); // E5
+            setTimeout(() => playSound(784, 0.2, 'sine', 0.4), 400); // G5
+            setTimeout(() => playSound(1047, 0.4, 'sine', 0.5), 600); // C6
+        }
+
+        function playSpeedUpSound() {
+            // Speed increase sound - rapid ascending beeps
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => playSound(400 + (i * 100), 0.1, 'square', 0.3), i * 80);
+            }
+        }
+
+        // Jump function
+        function jump() {
+            if (!gameRunning || gamePaused) return;
+            
+            if (!dinosaur.classList.contains('jumping')) {
+                playJumpSound();
+                dinosaur.classList.add('jumping');
+                setTimeout(() => {
+                    dinosaur.classList.remove('jumping');
+                }, getJumpDuration());
+            }
+        }
+
+        // Event listeners for jumping and pausing
+        document.addEventListener('keydown', (event) => {
+            if (event.code === 'Space') {
+                event.preventDefault();
+                jump();
+            } else if (event.code === 'KeyP' || event.code === 'Escape') {
+                event.preventDefault();
+                togglePause();
+            }
+        });
+
+        document.addEventListener('click', jump);
+
+        // Create obstacles
+        function createObstacle() {
+            if (!gameRunning || gamePaused) return;
+            
+            const obstacle = document.createElement('div');
+            obstacle.classList.add('obstacle');
+            
+            // Random obstacle types for difficulty
+            const rand = Math.random();
+            if (rand < 0.3) {
+                obstacle.classList.add('fast');
+            } else if (rand < 0.5) {
+                obstacle.classList.add('tall');
+            } else if (rand < 0.65) {
+                obstacle.classList.add('fast', 'tall');
+            }
+            
+            document.querySelector('.game-container').appendChild(obstacle);
+            obstacles.push(obstacle);
+
+            // Remove obstacle after animation (faster for fast obstacles)
+            const removeTime = obstacle.classList.contains('fast') ? 1500 : 3000;
+            setTimeout(() => {
+                if (obstacle.parentNode) {
+                    obstacle.parentNode.removeChild(obstacle);
+                    obstacles = obstacles.filter(obs => obs !== obstacle);
+                }
+            }, removeTime);
+        }
+
+        // Check collision
+        function checkCollision() {
+            const dinoRect = dinosaur.getBoundingClientRect();
+            
+            obstacles.forEach(obstacle => {
+                const obstacleRect = obstacle.getBoundingClientRect();
+                
+                if (dinoRect.left < obstacleRect.right &&
+                    dinoRect.right > obstacleRect.left &&
+                    dinoRect.top < obstacleRect.bottom &&
+                    dinoRect.bottom > obstacleRect.top) {
+                    playCollisionSound();
+                    gameOver();
+                }
+            });
+        }
+
+        // Game over
+        function gameOver() {
+            gameRunning = false;
+            clearInterval(obstacleInterval);
+            clearInterval(gemInterval);
+            clearInterval(scoreInterval);
+            if (speedIncreaseInterval) clearInterval(speedIncreaseInterval);
+            
+            // Stop background music
+            stopBackgroundMusic();
+            
+            // Check for new high score
+            const isNewRecord = checkHighScore();
+            
+            // Play appropriate sound
+            if (isNewRecord) {
+                setTimeout(() => playNewRecordSound(), 500);
+            } else {
+                playGameOverSound();
+            }
+            
+            finalScoreElement.textContent = score;
+            gameOverElement.style.display = 'block';
+            
+            // Stop all animations
+            obstacles.forEach(obstacle => {
+                obstacle.style.animationPlayState = 'paused';
+            });
+            gems.forEach(gem => {
+                gem.style.animationPlayState = 'paused';
+            });
+            
+            // Save final points
+            saveSettings();
+        }
+
+        // Restart game
+        function restartGame() {
+            gameRunning = true;
+            gamePaused = false;
+            score = 0;
+            scoreElement.textContent = score;
+            gameOverElement.style.display = 'none';
+            pauseOverlayElement.style.display = 'none';
+            
+            // Reset pause button
+            pauseBtnElement.innerHTML = '⏸️ Pause';
+            pauseBtnElement.style.background = 'linear-gradient(45deg, #FF6B35, #F7931E)';
+            
+            // Clear all intervals
+            clearInterval(obstacleInterval);
+            clearInterval(gemInterval);
+            clearInterval(scoreInterval);
+            if (speedIncreaseInterval) clearInterval(speedIncreaseInterval);
+            
+            // Remove all obstacles and gems
+            obstacles.forEach(obstacle => {
+                if (obstacle.parentNode) {
+                    obstacle.parentNode.removeChild(obstacle);
+                }
+            });
+            gems.forEach(gem => {
+                if (gem.parentNode) {
+                    gem.parentNode.removeChild(gem);
+                }
+            });
+            obstacles = [];
+            gems = [];
+            
+            // Reset dinosaur position
+            dinosaur.classList.remove('jumping');
+            
+            startGame();
+        }
+
+        // Start game
+        function startGame() {
+            let baseObstacleSpeed = 2000;
+            let obstacleSpeed = baseObstacleSpeed * getDifficultyMultiplier() * getSpeedMultiplier();
+            let currentSpeed = obstacleSpeed;
+            
+            // Create initial intervals
+            obstacleInterval = setInterval(createObstacle, currentSpeed);
+            gemInterval = setInterval(createGem, 3000);
+            
+            // Speed increase system - every 10 seconds, increase speed (if enabled)
+            if (gameSettings.autoSpeed) {
+                speedIncreaseInterval = setInterval(() => {
+                    if (!gameRunning || gamePaused) {
+                        clearInterval(speedIncreaseInterval);
+                        return;
+                    }
+                    
+                    // Increase speed by reducing interval time
+                    if (currentSpeed > 300) {
+                        currentSpeed -= 100 * getDifficultyMultiplier();
+                        clearInterval(obstacleInterval);
+                        obstacleInterval = setInterval(createObstacle, currentSpeed);
+                        
+                        // Visual feedback for speed increase
+                        showSpeedIncrease();
+                    }
+                }, 10000); // Every 10 seconds
+            }
+            
+            // Update score every 100ms
+            scoreInterval = setInterval(() => {
+                if (gameRunning && !gamePaused) {
+                    score += 1;
+                    scoreElement.textContent = score;
+                }
+            }, 100);
+            
+            // Check collision and gem collection every 50ms
+            setInterval(() => {
+                if (gameRunning && !gamePaused) {
+                    checkCollision();
+                    checkGemCollection();
+                }
+            }, 50);
+        }
+
+        // Settings functions
+        function openSettings() {
+            settingsMenuElement.style.display = 'block';
+            updateVolumeDisplay();
+        }
+
+        function closeSettings() {
+            settingsMenuElement.style.display = 'none';
+        }
+
+        function applySettings() {
+            gameSettings.username = document.getElementById('usernameInput').value || 'Player';
+            gameSettings.theme = document.getElementById('themeSelect').value;
+            gameSettings.difficulty = document.getElementById('difficulty').value;
+            gameSettings.gameSpeed = document.getElementById('gameSpeed').value;
+            gameSettings.soundVolume = document.getElementById('soundVolume').value;
+            gameSettings.backgroundMusic = document.getElementById('backgroundMusic').value === 'on';
+            gameSettings.autoSpeed = document.getElementById('autoSpeed').value === 'on';
+            gameSettings.jumpSensitivity = document.getElementById('jumpSensitivity').value;
+            
+            updateUsername();
+            applyTheme();
+            updateVolumeDisplay();
+            
+            // Handle background music setting
+            if (gameSettings.backgroundMusic && gameRunning && !gamePaused) {
+                startBackgroundMusic();
+            } else {
+                stopBackgroundMusic();
+            }
+            
+            saveSettings();
+            closeSettings();
+            
+            // Restart game with new settings if currently playing
+            if (gameRunning) {
+                restartGame();
+            }
+        }
+
+        function resetSettings() {
+            document.getElementById('usernameInput').value = 'Player';
+            document.getElementById('themeSelect').value = 'space';
+            document.getElementById('difficulty').value = 'normal';
+            document.getElementById('gameSpeed').value = 'normal';
+            document.getElementById('soundVolume').value = 50;
+            document.getElementById('backgroundMusic').value = 'on';
+            document.getElementById('autoSpeed').value = 'on';
+            document.getElementById('jumpSensitivity').value = 'normal';
+            
+            // Reset avatar selection
+            gameSettings.avatar = '🚀';
+            document.querySelectorAll('.avatar-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector('[data-avatar="🚀"]').classList.add('selected');
+            updateDinosaurAvatar();
+            
+            updateVolumeDisplay();
+        }
+
+        function updateVolumeDisplay() {
+            const volume = document.getElementById('soundVolume').value;
+            document.getElementById('volumeDisplay').textContent = volume + '%';
+        }
+
+        // Update volume display when slider changes
+        document.getElementById('soundVolume').addEventListener('input', updateVolumeDisplay);
+
+        function getDifficultyMultiplier() {
+            switch(gameSettings.difficulty) {
+                case 'easy': return 1.5;
+                case 'normal': return 1.0;
+                case 'hard': return 0.7;
+                case 'extreme': return 0.4;
+                default: return 1.0;
+            }
+        }
+
+        function getSpeedMultiplier() {
+            switch(gameSettings.gameSpeed) {
+                case 'slow': return 1.5;
+                case 'normal': return 1.0;
+                case 'fast': return 0.7;
+                default: return 1.0;
+            }
+        }
+
+        function getJumpDuration() {
+            switch(gameSettings.jumpSensitivity) {
+                case 'low': return 600;
+                case 'normal': return 450;
+                case 'high': return 300;
+                default: return 450;
+            }
+        }
+
+        // Initialize game
+        loadSettings();
+        loadHighScore();
+        updateDinosaurAvatar();
+        startGame();
+        
+        // Start background music if enabled
+        if (gameSettings.backgroundMusic) {
+            startBackgroundMusic();
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9720a483554391e0',t:'MTc1NTY3OTgyMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
